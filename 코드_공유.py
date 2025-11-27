@@ -41,8 +41,8 @@ def train_dt_model(X_train, X_test, y_train, y_test, feature_names):
 
     param_grid = {
         'criterion': ['gini', 'entropy'],
-        'max_depth': [2, 5],
-        'min_samples_split': [2, 10],
+        'max_depth': [2, 3, 4, 5],
+        'min_samples_split': [2, 5, 10],
         'min_samples_leaf': [1, 2, 4]
     }
 
