@@ -86,4 +86,53 @@ def train_dt_model(X_train, X_test, y_train, y_test, feature_names):
 
 ######## B 작업자 작업 수행 ########
 
-''' 코드 작성 바랍니다 '''
+def train_xgb_model(X_train, X_test, y_train, y_test, feature_names):
+   
+
+    base_model = XGBClassifier(
+        random_state=42,
+        eval_metric='logloss',   
+        use_label_encoder=False
+    )
+
+    param_grid = {
+        'max_depth': [3, 5, 7, 9, 15],
+        'learning_rate': [0.1, 0.01, 0.001],
+        'n_estimators': [50, 100, 200, 300],
+    }
+
+    grid = GridSearchCV(
+        estimator=base_model,
+        param_grid=param_grid,
+        cv=5,
+        scoring='accuracy',
+        n_jobs=-1,
+    )
+
+
+    grid.fit(X_train, y_train)
+
+    best_model = grid.best_estimator_
+    best_score = grid.best_score_
+
+    print(f"Best parameters: {grid.best_params_}")
+    print(f"Best accuracy: {best_score}")
+
+    importances = best_model.feature_importances_
+    indices = np.argsort(importances)[::-1]
+
+    plt.figure(figsize=(8, 4))
+    plt.title("Feature Importance")
+    plt.bar(range(len(importances)), importances[indices])
+    plt.xticks(
+        range(len(importances)),
+        np.array(feature_names)[indices],
+        rotation=45,
+        ha='right'
+    )
+    plt.ylabel("importance")
+    plt.tight_layout()
+    plt.show()
+
+    test_acc = best_model.score(X_test, y_test)
+    return best_model, test_acc
